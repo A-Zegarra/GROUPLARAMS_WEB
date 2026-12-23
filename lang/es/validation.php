@@ -1,0 +1,48 @@
+<?php
+
+return [
+    'accepted' => 'Debes aceptar :attribute.',
+    'after_or_equal' => ':attribute debe ser una fecha igual o posterior a :date.',
+    'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña es incorrecta.',
+    'date' => ':attribute no es una fecha válida.',
+    'email' => ':attribute debe ser un correo válido.',
+    'exists' => ':attribute no es válido.',
+    'file' => ':attribute debe ser un archivo.',
+    'image' => ':attribute debe ser una imagen.',
+    'in' => 'El valor de :attribute no es válido.',
+    'integer' => ':attribute debe ser un número entero.',
+    'max' => [
+        'file' => ':attribute no debe pesar más de :max kilobytes.',
+        'numeric' => ':attribute no debe ser mayor que :max.',
+        'string' => ':attribute no debe tener más de :max caracteres.',
+    ],
+    'mimes' => ':attribute debe ser un archivo de tipo: :values.',
+    'min' => [
+        'numeric' => ':attribute debe ser al menos :min.',
+        'string' => ':attribute debe tener al menos :min caracteres.',
+    ],
+    'numeric' => ':attribute debe ser un número.',
+    'required' => 'El campo :attribute es obligatorio.',
+    'string' => ':attribute debe ser texto.',
+    'unique' => ':attribute ya está en uso.',
+    'uploaded' => ':attribute no se pudo subir.',
+    'url' => ':attribute debe ser una dirección web válida (con https://).',
+
+    'attributes' => [
+        'name' => 'nombre',
+        'email' => 'correo',
+        'phone' => 'teléfono',
+        'subject' => 'asunto',
+        'message' => 'mensaje',
+        'password' => 'contraseña',
+        'title' => 'título',
+        'subtitle' => 'subtítulo',
+        'description' => 'descripción',
+        'short_description' => 'descripción corta',
+        'image' => 'imagen',
+        'sort_order' => 'orden',
+        'overlay_opacity' => 'oscurecer imagen',
+    ],
+];

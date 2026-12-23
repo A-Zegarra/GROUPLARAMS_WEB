@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply font-sans text-slate-700 antialiased;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display tracking-tight text-ink;
+    }
+
+    ::selection {
+        @apply bg-accent-500 text-white;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .container-x {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+    }
+
+    .eyebrow {
+        @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-accent-500;
+    }
+
+    .eyebrow::before {
+        content: '';
+        @apply h-0.5 w-8 rounded-full bg-accent-500;
+    }
+
+    .section-title {
+        @apply font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl lg:text-[2.75rem];
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold transition duration-300 focus:outline-none focus-visible:ring-4;
+    }
+
+    .btn-accent {
+        @apply btn bg-accent-500 text-white shadow-glow hover:-translate-y-0.5 hover:bg-accent-600 focus-visible:ring-accent-200;
+    }
+
+    .btn-brand {
+        @apply btn bg-brand-700 text-white hover:-translate-y-0.5 hover:bg-brand-800 focus-visible:ring-brand-200;
+    }
+
+    .btn-ghost {
+        @apply btn border border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white hover:text-ink focus-visible:ring-white/30;
+    }
+
+    .btn-outline {
+        @apply btn border-2 border-brand-700 text-brand-700 hover:bg-brand-700 hover:text-white focus-visible:ring-brand-200;
+    }
+
+    .card {
+        @apply rounded-3xl border border-slate-200/70 bg-white shadow-soft;
+    }
+
+    .field {
+        @apply block w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-ink transition placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-100;
+    }
+
+    .field-label {
+        @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500;
+    }
+
+    .nav-link {
+        @apply relative py-2 text-sm font-semibold text-slate-600 transition hover:text-brand-700;
+    }
+
+    .nav-link::after {
+        content: '';
+        @apply absolute -bottom-0.5 left-0 h-0.5 w-0 rounded-full bg-accent-500 transition-all duration-300;
+    }
+
+    .nav-link:hover::after,
+    .nav-link.is-active::after {
+        @apply w-full;
+    }
+
+    .nav-link.is-active {
+        @apply text-brand-700;
+    }
+
+    .prose-site p {
+        @apply mb-4 leading-8 text-slate-600 last:mb-0;
+    }
+
+    /* ---------- Panel de administración ---------- */
+    .admin-card {
+        @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+    }
+
+    .admin-input {
+        @apply block w-full rounded-xl border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
+    }
+
+    .admin-label {
+        @apply mb-1.5 block text-sm font-semibold text-slate-700;
+    }
+
+    .admin-help {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+
+    .admin-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4;
+    }
+
+    .admin-btn-primary {
+        @apply admin-btn bg-brand-700 text-white hover:bg-brand-800 focus-visible:ring-brand-200;
+    }
+
+    .admin-btn-accent {
+        @apply admin-btn bg-accent-500 text-white hover:bg-accent-600 focus-visible:ring-accent-200;
+    }
+
+    .admin-btn-light {
+        @apply admin-btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-slate-200;
+    }
+
+    .admin-btn-danger {
+        @apply admin-btn bg-red-50 text-red-600 hover:bg-red-100 focus-visible:ring-red-100;
+    }
+
+    .admin-table th {
+        @apply px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500;
+    }
+
+    .admin-table td {
+        @apply px-4 py-3.5 align-middle text-sm text-slate-700;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+}
+
+@layer utilities {
+    .nav-progress {
+        @apply pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] origin-left bg-gradient-to-r from-accent-500 to-accent-300 opacity-0;
+        transform: scaleX(0);
+        box-shadow: 0 0 10px rgba(252, 124, 1, .6);
+    }
+
+    main:focus {
+        outline: none;
+    }
+
+    .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+        transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1);
+        transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    .bg-grid {
+        background-image:
+            linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+        background-size: 48px 48px;
+    }
+
+    .bg-dots {
+        background-image: radial-gradient(rgba(0, 68, 165, .12) 1.2px, transparent 1.2px);
+        background-size: 22px 22px;
+    }
+
+    .text-gradient {
+        @apply bg-gradient-to-r from-accent-400 to-accent-600 bg-clip-text text-transparent;
+    }
+
+    .road-line {
+        stroke-dasharray: 10 10;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .animate-kenburns, .animate-dash-move, .animate-float, .animate-marquee { animation: none !important; }
+    html { scroll-behavior: auto; }
+}

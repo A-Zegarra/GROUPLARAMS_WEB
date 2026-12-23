@@ -1,0 +1,146 @@
+# =============================================================================
+#  Despliegue automático de grouplarams.com
+#
+#  - Cada "git push" a la rama main actualiza la web.
+#  - También se puede lanzar a mano en GitHub > Actions > "Desplegar web" >
+#    Run workflow, eligiendo "verificar" (solo revisa el servidor) o "desplegar".
+#
+#  Secretos necesarios (GitHub > Settings > Secrets and variables > Actions):
+#    SSH_HOST, SSH_USER, SSH_PORT, SSH_KEY
+#  Variables opcionales: APP_DIR (laravel_app), PUBLIC_DIR (public_html)
+#
+#  Nunca se suben: .env, storage/ (fotos del cliente) ni la base de datos.
+# =============================================================================
+name: Desplegar web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: '¿Qué hacer?'
+        type: choice
+        options: [verificar, desplegar]
+        default: verificar
+
+concurrency:
+  group: despliegue-produccion
+  cancel-in-progress: false
+
+env:
+  APP_DIR: ${{ vars.APP_DIR || 'laravel_app' }}
+  PUBLIC_DIR: ${{ vars.PUBLIC_DIR || 'public_html' }}
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Preparar conexión SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          if [ -z "$SSH_KEY" ] || [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ]; then
+            echo "::error::Faltan los secretos SSH_HOST, SSH_USER o SSH_KEY en GitHub."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          {
+            echo "Host produccion"
+            echo "  HostName $SSH_HOST"
+            echo "  Port $SSH_PORT"
+            echo "  User $SSH_USER"
+            echo "  IdentityFile ~/.ssh/deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  ServerAliveInterval 30"
+          } > ~/.ssh/config
+
+      - name: Revisar el servidor
+        run: ssh produccion "APP_DIR=$APP_DIR PUBLIC_DIR=$PUBLIC_DIR bash -s check" < deploy/remote.sh
+
+      - name: Instalar PHP 8.3
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, pdo_sqlite, gd, zip, intl
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependencias de PHP (producción)
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --no-scripts
+
+      - name: Instalar Node
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Compilar estilos y scripts
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Preparar index.php del servidor
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: |
+          # En el servidor, public_html está separado de la app: se ajustan las rutas.
+          # Además se indica que la carpeta pública es public_html (estilos, fotos y enlaces).
+          sed -e "s#__DIR__.'/../#__DIR__.'/../${APP_DIR}/#g" \
+              -e "s#^\$app->handleRequest(#\$app->usePublicPath(__DIR__);\n\n\$app->handleRequest(#" \
+              public/index.php > /tmp/index.php
+          cat /tmp/index.php
+          grep -q "usePublicPath" /tmp/index.php
+
+      - name: Respaldo y modo mantenimiento
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: ssh produccion "APP_DIR=$APP_DIR PUBLIC_DIR=$PUBLIC_DIR bash -s pre" < deploy/remote.sh
+
+      - name: Subir la aplicación
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: |
+          # Carpetas de código: se reemplazan completas (se borra lo que ya no existe).
+          for dir in app bootstrap config database lang resources routes vendor; do
+            rsync -az --delete \
+              --exclude='bootstrap/cache/*.php' --exclude='*.sqlite' --exclude='*.sqlite-journal' \
+              "$dir/" "produccion:$APP_DIR/$dir/"
+          done
+          # Archivos sueltos de la raíz (nunca el .env).
+          rsync -az artisan composer.json composer.lock package.json "produccion:$APP_DIR/"
+
+      - name: Subir la carpeta pública
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: |
+          rsync -az --delete public/build/ "produccion:$PUBLIC_DIR/build/"
+          rsync -az --exclude='index.php' --exclude='storage' --exclude='build' --exclude='hot' public/ "produccion:$PUBLIC_DIR/"
+          rsync -az /tmp/index.php "produccion:$PUBLIC_DIR/index.php"
+
+      - name: Migraciones y optimización
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: ssh produccion "APP_DIR=$APP_DIR PUBLIC_DIR=$PUBLIC_DIR bash -s post" < deploy/remote.sh
+
+      - name: Comprobar que la web responde
+        if: github.event_name == 'push' || inputs.modo == 'desplegar'
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://grouplarams.com/ || true)
+          echo "grouplarams.com respondió: $code"
+          # 401 = modo protegido activo (también es correcto).
+          case "$code" in 200|401) echo "✔ La web está en línea." ;; *) echo "::warning::La web respondió $code. Revisa el sitio." ;; esac
+
+      - name: Limpiar llave
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
