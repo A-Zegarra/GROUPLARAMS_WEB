@@ -3,8 +3,8 @@
     $brand = \App\Support\Site::brand();
     $icon = \App\Support\Site::logoIcon();
     $isDefaultIcon = str_ends_with($icon, '/images/logo-lr.png');
-    $iconClass = ['sm' => 'h-9', 'md' => 'h-10 sm:h-12', 'lg' => 'h-14'][$size] ?? 'h-10 sm:h-12';
-    $mainClass = ['sm' => 'text-lg', 'md' => 'text-xl sm:text-2xl', 'lg' => 'text-3xl'][$size] ?? 'text-xl sm:text-2xl';
+    $iconClass = ['sm' => 'h-9', 'md' => 'h-9 sm:h-12', 'lg' => 'h-14'][$size] ?? 'h-9 sm:h-12';
+    $mainClass = ['sm' => 'text-lg', 'md' => 'text-lg sm:text-2xl', 'lg' => 'text-3xl'][$size] ?? 'text-lg sm:text-2xl';
 @endphp
 <span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5 sm:gap-3']) }}>
     <span class="{{ $dark ? 'rounded-xl bg-white p-1.5' : '' }} shrink-0">

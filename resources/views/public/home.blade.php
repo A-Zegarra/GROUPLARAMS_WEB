@@ -44,41 +44,45 @@
 
 {{-- ============ HERO ============ --}}
 <section class="relative isolate overflow-hidden bg-ink" x-data="slider({{ max($heroImages->count(), 1) }}, 6500)" @touchstart.passive="touchStart($event)" @touchend.passive="touchEnd($event)">
-    @foreach($heroImages as $i => $image)
-        <div class="absolute inset-0 -z-20 transition-opacity duration-[1500ms]" :class="current === {{ $i }} ? 'opacity-100' : 'opacity-0'">
-            <img src="{{ $image }}" alt="" class="h-full w-full animate-kenburns object-cover" @if($i > 0) loading="lazy" decoding="async" @endif>
-        </div>
-    @endforeach
-    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/30"></div>
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-transparent to-transparent"></div>
+    {{-- Fotos: en celular y tablet se ven completas en una franja superior; en computadora cubren todo el fondo. --}}
+    <div class="absolute inset-x-0 top-0 -z-20 h-[min(68vw,26rem)] lg:inset-0 lg:h-auto">
+        @foreach($heroImages as $i => $image)
+            <div class="absolute inset-0 transition-opacity duration-[1500ms]" :class="current === {{ $i }} ? 'opacity-100' : 'opacity-0'">
+                <img src="{{ $image }}" alt="" class="h-full w-full object-cover lg:animate-kenburns" @if($i > 0) loading="lazy" decoding="async" @else fetchpriority="high" @endif>
+            </div>
+        @endforeach
+        <div class="absolute inset-0 bg-gradient-to-b from-ink/10 via-ink/35 to-ink lg:hidden"></div>
+    </div>
+    <div class="absolute inset-0 -z-10 hidden bg-gradient-to-r from-ink via-ink/85 to-ink/30 lg:block"></div>
+    <div class="absolute inset-0 -z-10 hidden bg-gradient-to-t from-ink via-transparent to-transparent lg:block"></div>
     <div class="absolute inset-0 -z-10 bg-grid opacity-30"></div>
 
-    <div class="container-x grid min-h-[calc(100svh-5rem)] items-center gap-12 py-16 lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[1.25fr_1fr] lg:py-20">
+    <div class="container-x grid items-center gap-10 pb-12 pt-[min(50vw,19rem)] lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:py-20">
         <div>
             <p class="eyebrow reveal">{{ $banner->subtitle ?? 'Logística y transporte' }}</p>
-            <h1 class="reveal mt-5 font-display text-4xl font-extrabold leading-[1.05] text-white sm:text-6xl lg:text-7xl" style="--delay: 80ms">
+            <h1 class="reveal mt-4 font-display text-[2.15rem] font-extrabold leading-[1.08] text-white sm:mt-5 sm:text-5xl lg:text-7xl" style="--delay: 80ms">
                 {{ $banner->title ?? 'Transporte de carga pesada' }}
             </h1>
-            <p class="reveal mt-6 max-w-xl text-lg leading-8 text-slate-300" style="--delay: 160ms">
+            <p class="reveal mt-4 line-clamp-4 max-w-xl text-base leading-7 text-slate-300 sm:mt-6 sm:line-clamp-none sm:text-lg sm:leading-8" style="--delay: 160ms">
                 {{ $banner->description ?? $site['company_summary'] }}
             </p>
-            <div class="reveal mt-9 flex flex-wrap gap-3" style="--delay: 240ms">
-                <a href="{{ $banner->primary_button_url ?? route('services') }}" class="btn-accent">
-                    {{ $banner->primary_button_text ?? 'Explorar servicios' }} <x-icon name="arrow-right" class="h-4 w-4" />
+            <div class="reveal mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:flex sm:flex-wrap" style="--delay: 240ms">
+                <a href="{{ $banner->primary_button_url ?? route('services') }}" class="btn-accent !px-4 !py-3 text-[13px] sm:!px-6 sm:!py-3.5 sm:text-sm">
+                    <span class="whitespace-nowrap">{{ $banner->primary_button_text ?? 'Explorar servicios' }}</span> <x-icon name="arrow-right" class="hidden h-4 w-4 min-[400px]:block" />
                 </a>
-                <a href="{{ $banner->secondary_button_url ?? route('contact') }}" class="btn-ghost">
-                    {{ $banner->secondary_button_text ?? 'Contáctanos' }}
+                <a href="{{ $banner->secondary_button_url ?? route('contact') }}" class="btn-ghost !px-4 !py-3 text-[13px] sm:!px-6 sm:!py-3.5 sm:text-sm">
+                    <span class="whitespace-nowrap">{{ $banner->secondary_button_text ?? 'Contáctanos' }}</span>
                 </a>
             </div>
 
-            <div class="reveal mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-semibold text-slate-300" style="--delay: 320ms">
+            <div class="reveal mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold text-slate-300 sm:mt-12 sm:gap-x-8 sm:gap-y-3 sm:text-sm" style="--delay: 320ms">
                 @foreach(Site::lines($site['hero_badges']) as $badge)
-                    <span class="flex items-center gap-2"><x-icon name="check-circle" class="h-5 w-5 text-accent-500" />{{ $badge }}</span>
+                    <span class="flex items-center gap-1.5 sm:gap-2"><x-icon name="check-circle" class="h-4 w-4 text-accent-500 sm:h-5 sm:w-5" />{{ $badge }}</span>
                 @endforeach
             </div>
 
             @if($heroImages->count() > 1)
-                <div class="mt-10 flex gap-2">
+                <div class="mt-7 flex gap-2 sm:mt-10">
                     @foreach($heroImages as $i => $image)
                         <button type="button" @click="go({{ $i }})" class="h-1.5 rounded-full transition-all duration-500" :class="current === {{ $i }} ? 'w-10 bg-accent-500' : 'w-4 bg-white/30 hover:bg-white/60'" aria-label="Imagen {{ $i + 1 }}"></button>
                     @endforeach
