@@ -10,6 +10,16 @@
 
     body {
         @apply font-sans text-slate-700 antialiased;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    a, button, [role="button"], label {
+        touch-action: manipulation;
+    }
+
+    img {
+        -webkit-user-drag: none;
     }
 
     h1, h2, h3, h4 {
@@ -68,7 +78,7 @@
     }
 
     .field {
-        @apply block w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-ink transition placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-100;
+        @apply block w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base text-ink sm:text-sm transition placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-100;
     }
 
     .field-label {
@@ -103,7 +113,7 @@
     }
 
     .admin-input {
-        @apply block w-full rounded-xl border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
+        @apply block w-full rounded-xl border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-800 sm:text-sm shadow-sm transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
     }
 
     .admin-label {

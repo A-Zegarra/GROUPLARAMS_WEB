@@ -151,10 +151,56 @@ Alpine.data('slider', (count = 1, interval = 6000) => ({
     next() {
         this.current = (this.current + 1) % this.count;
     },
+    prev() {
+        this.current = (this.current - 1 + this.count) % this.count;
+    },
+    touchX: null,
+    touchStart(e) {
+        this.touchX = e.touches[0].clientX;
+    },
+    touchEnd(e) {
+        if (this.touchX === null) return;
+        const dx = e.changedTouches[0].clientX - this.touchX;
+        this.touchX = null;
+        if (Math.abs(dx) > 50) {
+            dx < 0 ? this.next() : this.prev();
+            this.destroy();
+            this.init();
+        }
+    },
     go(i) {
         this.current = i;
         this.destroy();
         this.init();
+    },
+}));
+
+/**
+ * Mapa de rutas: filtros y fichas de cada ciudad.
+ */
+Alpine.data('routeMap', () => ({
+    filter: 'all',
+    active: null,
+    pinned: false,
+    highlight(group) {
+        return this.filter === 'all' || this.filter === group;
+    },
+    layer(group) {
+        return this.highlight(group) ? 'opacity-100' : 'opacity-[0.12]';
+    },
+    cityLayer(group) {
+        return this.highlight(group) ? 'opacity-100' : 'opacity-25';
+    },
+    show(info) {
+        if (!this.pinned) this.active = info;
+    },
+    hide() {
+        if (!this.pinned) this.active = null;
+    },
+    toggle(info) {
+        const same = this.pinned && this.active?.name === info.name;
+        this.pinned = !same;
+        this.active = same ? null : info;
     },
 }));
 
@@ -179,6 +225,18 @@ Alpine.data('lightbox', (images = []) => ({
     },
     prev() {
         this.index = (this.index - 1 + this.images.length) % this.images.length;
+    },
+    touchX: null,
+    touchStart(e) {
+        this.touchX = e.touches[0].clientX;
+    },
+    touchEnd(e) {
+        if (this.touchX === null) return;
+        const dx = e.changedTouches[0].clientX - this.touchX;
+        this.touchX = null;
+        if (Math.abs(dx) > 50) {
+            dx < 0 ? this.next() : this.prev();
+        }
     },
 }));
 

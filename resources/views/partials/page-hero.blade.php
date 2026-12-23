@@ -13,7 +13,7 @@
     <div class="absolute inset-0 -z-10 bg-grid opacity-40"></div>
     <div class="pointer-events-none absolute -bottom-24 -right-24 -z-10 h-72 w-72 rounded-full bg-accent-500/30 blur-3xl"></div>
 
-    <div class="container-x py-20 sm:py-24 lg:py-28">
+    <div class="container-x py-14 sm:py-24 lg:py-28">
         <nav class="reveal mb-6 flex items-center gap-2 text-xs font-semibold text-slate-300" aria-label="Ruta">
             <a href="{{ route('home') }}" class="hover:text-white">Inicio</a>
             <x-icon name="chevron-right" class="h-3.5 w-3.5" />

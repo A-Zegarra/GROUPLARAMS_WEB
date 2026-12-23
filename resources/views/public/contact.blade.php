@@ -19,12 +19,12 @@
             ['pin', 'Visítanos', $site['address'], 'https://www.google.com/maps/search/?api=1&query=' . urlencode($site['map_query'] ?: $site['address'])],
             ['clock', 'Horario', $site['schedule'], null],
         ] as $i => [$icon, $label, $value, $url])
-            <div class="reveal card flex items-start gap-4 p-6" style="--delay: {{ $i * 80 }}ms">
+            <div class="reveal card flex min-w-0 items-start gap-4 p-5 sm:p-6" style="--delay: {{ $i * 80 }}ms">
                 <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent-500 text-white"><x-icon :name="$icon" /></span>
                 <div class="min-w-0">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ $label }}</p>
                     @if($url)
-                        <a href="{{ $url }}" @if(str_starts_with($url, 'http')) target="_blank" rel="noopener" @endif class="mt-1 block break-words font-semibold text-ink hover:text-brand-700">{{ $value }}</a>
+                        <a href="{{ $url }}" @if(str_starts_with($url, 'http')) target="_blank" rel="noopener" @endif class="mt-1 block font-semibold text-ink [overflow-wrap:anywhere] hover:text-brand-700">{{ $value }}</a>
                     @else
                         <p class="mt-1 font-semibold text-ink">{{ $value }}</p>
                     @endif
@@ -34,7 +34,7 @@
     </div>
 </section>
 
-<section class="py-24">
+<section class="py-16 sm:py-24">
     <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div>
             <p class="eyebrow reveal">{{ $intro->subtitle ?? '¿Necesitas ayuda?' }}</p>

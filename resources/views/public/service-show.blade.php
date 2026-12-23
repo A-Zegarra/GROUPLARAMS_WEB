@@ -15,7 +15,7 @@
     'parent' => ['url' => route('services'), 'label' => 'Servicios'],
 ])
 
-<section class="py-24">
+<section class="py-16 sm:py-24">
     <div class="container-x grid gap-12 lg:grid-cols-[1fr_380px]">
         <div>
             @if($service->image_path)

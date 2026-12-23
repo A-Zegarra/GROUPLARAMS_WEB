@@ -13,7 +13,7 @@
 @section('content')
 @include('partials.page-hero', ['title' => 'Nuestra empresa', 'eyebrow' => 'Conócenos', 'fallbackImage' => $images[0] ?? null, 'crumb' => 'Conócenos'])
 
-<section class="py-24">
+<section class="py-16 sm:py-24">
     <div class="container-x grid items-center gap-16 lg:grid-cols-2">
         <div class="reveal relative grid grid-cols-2 gap-4">
             @php $about = Site::image($company->image_path ?? null) ?? ($images[1] ?? null); @endphp
@@ -40,7 +40,7 @@
     </div>
 </section>
 
-<section class="bg-slate-50 py-24">
+<section class="bg-slate-50 py-16 sm:py-24">
     <div class="container-x grid gap-6 lg:grid-cols-2">
         @foreach([['target', 'Misión', $site['mission']], ['eye', 'Visión', $site['vision']]] as $i => [$icon, $label, $text])
             <div class="group reveal relative overflow-hidden rounded-[2rem] {{ $i ? 'bg-ink' : 'bg-brand-700' }} p-10 text-white shadow-soft" style="--delay: {{ $i * 120 }}ms">
@@ -54,7 +54,7 @@
 </section>
 
 @if($values)
-<section class="py-24">
+<section class="py-16 sm:py-24">
     <div class="container-x">
         <div class="mx-auto max-w-2xl text-center">
             <p class="eyebrow reveal justify-center">Valores</p>

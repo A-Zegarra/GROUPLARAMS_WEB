@@ -7,7 +7,7 @@
 @section('content')
 @include('partials.page-hero', ['title' => 'Nuestros servicios', 'eyebrow' => 'Servicios', 'fallbackImage' => Site::image($services->firstWhere('image_path')?->image_path), 'crumb' => 'Servicios'])
 
-<section class="py-24">
+<section class="py-16 sm:py-24">
     <div class="container-x space-y-24">
         @forelse($services as $i => $service)
             <article class="grid items-center gap-12 lg:grid-cols-2">
@@ -48,14 +48,14 @@
 
 <section class="bg-ink py-16">
     <div class="container-x grid items-center gap-8 md:grid-cols-[1fr_auto]">
-        <div class="flex items-center gap-5">
+        <div class="flex min-w-0 items-center gap-4 sm:gap-5">
             <span class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-accent-500 text-white"><x-icon name="phone" class="h-7 w-7" /></span>
             <div>
                 <p class="text-sm text-slate-400">Llámanos en cualquier momento</p>
-                <a href="{{ Site::phoneUrl() }}" class="font-display text-2xl font-extrabold text-white hover:text-accent-400 sm:text-3xl">{{ $site['phone'] }}</a>
+                <a href="{{ Site::phoneUrl() }}" class="font-display text-xl font-extrabold text-white hover:text-accent-400 sm:text-3xl">{{ $site['phone'] }}</a>
             </div>
         </div>
-        <a href="mailto:{{ $site['email'] }}" class="btn-ghost"><x-icon name="mail" class="h-4 w-4" />{{ $site['email'] }}</a>
+        <a href="mailto:{{ $site['email'] }}" class="btn-ghost max-w-full [overflow-wrap:anywhere]"><x-icon name="mail" class="h-4 w-4" />{{ $site['email'] }}</a>
     </div>
 </section>
 

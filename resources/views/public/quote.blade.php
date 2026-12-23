@@ -39,7 +39,7 @@
 @section('content')
 @include('partials.page-hero', ['title' => 'Solicita tu cotización', 'eyebrow' => 'Cotizador', 'text' => 'Completa los datos de tu carga en 3 pasos y te enviaremos una propuesta.', 'crumb' => 'Cotizar'])
 
-<section class="bg-slate-50 py-20">
+<section class="bg-slate-50 py-14 sm:py-20">
     <div class="container-x grid gap-10 lg:grid-cols-[1fr_340px]">
         <div x-data="quoteWizard(@js($initial))" x-ref="wizard" class="card scroll-mt-28 overflow-hidden">
             @if(session('success'))

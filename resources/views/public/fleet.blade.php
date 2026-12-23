@@ -10,7 +10,7 @@
 @section('content')
 @include('partials.page-hero', ['title' => 'Nuestra flota', 'eyebrow' => 'Flota', 'text' => 'Unidades preparadas para carga pesada, carga general y reparto.', 'fallbackImage' => $images[0] ?? null, 'crumb' => 'Flota'])
 
-<section class="py-24">
+<section class="py-16 sm:py-24">
     <div class="container-x">
         @if($fleet->isNotEmpty())
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -33,7 +33,7 @@
 </section>
 
 @if($images->count())
-<section class="bg-slate-50 py-24" x-data="lightbox(@js($images->values()))">
+<section class="bg-slate-50 py-16 sm:py-24" x-data="lightbox(@js($images->values()))">
     <div class="container-x">
         <div class="mx-auto max-w-2xl text-center">
             <p class="eyebrow reveal justify-center">En ruta</p>

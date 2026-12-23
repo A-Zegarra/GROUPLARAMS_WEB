@@ -3,7 +3,7 @@
 @section('title', 'Inicio')
 
 @section('content')
-<div class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 to-brand-950 p-8 text-white">
+<div class="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 to-brand-950 p-6 text-white sm:p-8">
     <div class="absolute inset-0 bg-grid opacity-40"></div>
     <div class="absolute -right-10 -top-20 h-64 w-64 rounded-full bg-accent-500/30 blur-3xl"></div>
     <div class="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
@@ -47,17 +47,17 @@
 </div>
 
 <div class="mt-6 grid gap-6 xl:grid-cols-3">
-    <div class="admin-card p-6 xl:col-span-2">
+    <div class="admin-card min-w-0 p-5 sm:p-6 xl:col-span-2">
         <div class="mb-6 flex items-center justify-between">
-            <h2 class="font-display text-lg font-bold">Solicitudes de cotización · últimos 14 días</h2>
+            <h2 class="font-display text-base font-bold sm:text-lg">Cotizaciones · últimos 14 días</h2>
         </div>
         @php $max = max(1, $chart->max('value')); @endphp
-        <div class="flex h-48 items-end gap-2">
+        <div class="flex h-48 items-end gap-1 sm:gap-2">
             @foreach($chart as $bar)
-                <div class="group flex flex-1 flex-col items-center gap-2">
+                <div class="group flex min-w-0 flex-1 flex-col items-center gap-2">
                     <span class="text-xs font-bold text-slate-500 opacity-0 transition group-hover:opacity-100">{{ $bar['value'] }}</span>
                     <div class="w-full rounded-t-lg bg-gradient-to-t from-brand-700 to-brand-400 transition-all group-hover:from-accent-600 group-hover:to-accent-400" style="height: {{ max(4, $bar['value'] / $max * 150) }}px"></div>
-                    <span class="text-[10px] text-slate-400">{{ $bar['label'] }}</span>
+                    <span class="text-[10px] text-slate-400 {{ $loop->index % 2 ? 'invisible sm:visible' : '' }}">{{ $bar['label'] }}</span>
                 </div>
             @endforeach
         </div>

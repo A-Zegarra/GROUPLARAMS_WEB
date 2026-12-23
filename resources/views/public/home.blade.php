@@ -32,7 +32,7 @@
     ];
     $stepIcons = ['calculator', 'route', 'truck', 'check-circle'];
 
-    $cities = Site::chips($coverage->content ?? '') ?: ['Tacna', 'Arica', 'Iquique', 'Antofagasta', 'Santiago', 'Moquegua', 'Arequipa', 'Lima'];
+    $cities = Site::chips($coverage->content ?? '') ?: ['Perú', 'Chile', 'Bolivia', 'Argentina'];
     $introParagraphs = Site::paragraphs($intro->content ?? '') ?: ['Movemos la carga de tu empresa por carretera, dentro del Perú y hacia Chile, con unidades preparadas para carga pesada, personal capacitado y seguimiento en cada etapa del viaje.'];
     $introImage = Site::image($intro->image_path ?? null) ?? ($heroImages[1] ?? $heroImages[0] ?? null);
     $introImage2 = Site::image(($sections['intro_image_2'] ?? null)?->image_path) ?? ($heroImages[2] ?? null);
@@ -43,7 +43,7 @@
 @section('content')
 
 {{-- ============ HERO ============ --}}
-<section class="relative isolate overflow-hidden bg-ink" x-data="slider({{ max($heroImages->count(), 1) }}, 6500)">
+<section class="relative isolate overflow-hidden bg-ink" x-data="slider({{ max($heroImages->count(), 1) }}, 6500)" @touchstart.passive="touchStart($event)" @touchend.passive="touchEnd($event)">
     @foreach($heroImages as $i => $image)
         <div class="absolute inset-0 -z-20 transition-opacity duration-[1500ms]" :class="current === {{ $i }} ? 'opacity-100' : 'opacity-0'">
             <img src="{{ $image }}" alt="" class="h-full w-full animate-kenburns object-cover" @if($i > 0) loading="lazy" decoding="async" @endif>
@@ -141,7 +141,7 @@
 @endif
 
 {{-- ============ NOSOTROS ============ --}}
-<section id="nosotros" class="relative overflow-hidden py-24">
+<section id="nosotros" class="relative overflow-hidden py-16 sm:py-24">
     <div class="absolute inset-y-0 right-0 -z-10 w-1/2 bg-dots opacity-70"></div>
     <div class="container-x grid items-center gap-16 lg:grid-cols-2">
         <div class="reveal relative">
@@ -190,7 +190,7 @@
 </section>
 
 {{-- ============ SERVICIOS ============ --}}
-<section class="bg-slate-50 py-24">
+<section class="bg-slate-50 py-16 sm:py-24">
     <div class="container-x">
         <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div class="max-w-2xl">
@@ -229,7 +229,7 @@
 </section>
 
 {{-- ============ POR QUÉ ELEGIRNOS ============ --}}
-<section class="relative isolate overflow-hidden bg-ink py-24">
+<section class="relative isolate overflow-hidden bg-ink py-16 sm:py-24">
     @if($heroImages->last())
         <img src="{{ $heroImages->last() }}" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-20" loading="lazy" decoding="async">
     @endif
@@ -257,13 +257,13 @@
 </section>
 
 {{-- ============ COBERTURA ============ --}}
-<section class="relative overflow-hidden py-24">
-    <div class="container-x grid items-center gap-16 lg:grid-cols-2">
-        <div>
+<section class="relative overflow-hidden py-16 sm:py-24">
+    <div class="container-x grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div class="lg:sticky lg:top-28">
             <p class="eyebrow reveal">{{ $coverage->subtitle ?? 'Rutas' }}</p>
-            <h2 class="section-title reveal mt-4" style="--delay: 80ms">{{ $coverage->title ?? 'Cobertura nacional e internacional' }}</h2>
+            <h2 class="section-title reveal mt-4" style="--delay: 80ms">{{ $coverage->title ?? 'Cobertura en todo Perú y Chile' }}</h2>
             <div class="prose-site reveal mt-6 text-lg" style="--delay: 140ms">
-                @foreach(Site::paragraphs($coverage->content ?? '') ?: ['Operamos en el corredor Perú – Chile y en rutas nacionales, con base en Tacna.'] as $paragraph)
+                @foreach(Site::paragraphs($coverage->content ?? '') ?: ['Recorremos el Perú de norte a sur por la Panamericana y todo Chile por la Ruta 5, desde nuestra base en Tacna.', 'Además conectamos tu carga con Bolivia y Argentina a través de los principales pasos de frontera.'] as $paragraph)
                     <p>{{ $paragraph }}</p>
                 @endforeach
             </div>
@@ -277,51 +277,12 @@
             <a href="{{ route('quote') }}" class="btn-accent reveal mt-10" style="--delay: 260ms">Cotiza tu ruta <x-icon name="arrow-right" class="h-4 w-4" /></a>
         </div>
 
-        {{-- Mapa esquemático de la ruta --}}
+        {{-- Mapa interactivo de rutas --}}
         <div class="reveal relative" style="--delay: 120ms">
-            <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-800 to-ink p-6 shadow-soft sm:p-10">
-                <div class="absolute inset-0 bg-grid opacity-50"></div>
-                <svg viewBox="0 0 400 520" class="relative w-full" role="img" aria-label="Mapa de rutas entre Perú y Chile">
-                    <defs>
-                        <linearGradient id="route-grad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#5996ff"/>
-                            <stop offset="100%" stop-color="#fc7c01"/>
-                        </linearGradient>
-                        <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-                    </defs>
-                    {{-- Costa estilizada --}}
-                    <path d="M40 20 C 90 80, 120 120, 170 170 S 230 240, 238 300 S 250 420, 262 510" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="70" stroke-linecap="round"/>
-                    <text x="20" y="150" fill="rgba(255,255,255,.35)" font-size="13" font-weight="700" letter-spacing="4">PERÚ</text>
-                    <text x="290" y="400" fill="rgba(255,255,255,.35)" font-size="13" font-weight="700" letter-spacing="4">CHILE</text>
-                    <line x1="150" y1="232" x2="330" y2="232" stroke="rgba(255,255,255,.15)" stroke-dasharray="4 6"/>
-                    <text x="300" y="246" fill="rgba(255,255,255,.35)" font-size="9" font-weight="600">FRONTERA</text>
-
-                    {{-- Ruta --}}
-                    <path id="main-route" d="M60 40 C 100 90, 135 135, 165 175 C 190 205, 205 222, 215 240 C 228 265, 232 300, 236 340 C 240 390, 248 440, 258 495" fill="none" stroke="url(#route-grad)" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
-                    <path d="M60 40 C 100 90, 135 135, 165 175 C 190 205, 205 222, 215 240 C 228 265, 232 300, 236 340 C 240 390, 248 440, 258 495" fill="none" stroke="#fff" stroke-width="1.5" class="road-line animate-dash-move" opacity=".7"/>
-
-                    {{-- Ciudades --}}
-                    @php
-                        $points = [['Lima', 60, 40], ['Arequipa', 135, 135], ['Moquegua', 170, 180], ['Tacna', 200, 215], ['Arica', 218, 250], ['Iquique', 231, 305], ['Antofagasta', 238, 370], ['Santiago', 258, 495]];
-                    @endphp
-                    @foreach($points as [$name, $x, $y])
-                        <g>
-                            @if($name === 'Tacna')
-                                <circle cx="{{ $x }}" cy="{{ $y }}" r="16" fill="#fc7c01" opacity=".25"><animate attributeName="r" values="10;22;10" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;0;.5" dur="2.4s" repeatCount="indefinite"/></circle>
-                            @endif
-                            <circle cx="{{ $x }}" cy="{{ $y }}" r="{{ $name === 'Tacna' ? 7 : 5 }}" fill="{{ $name === 'Tacna' ? '#fc7c01' : '#fff' }}" stroke="#071d44" stroke-width="2"/>
-                            <text x="{{ $x + 14 }}" y="{{ $y + 4 }}" fill="#fff" font-size="{{ $name === 'Tacna' ? 15 : 12 }}" font-weight="{{ $name === 'Tacna' ? 800 : 600 }}">{{ $name }}{{ $name === 'Tacna' ? ' · Base' : '' }}</text>
-                        </g>
-                    @endforeach
-
-                    {{-- Camión animado --}}
-                    <g>
-                        <circle r="9" fill="#fc7c01" stroke="#fff" stroke-width="3">
-                            <animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#main-route"/></animateMotion>
-                        </circle>
-                    </g>
-                </svg>
-                <div class="relative mt-4 flex items-center justify-between rounded-2xl bg-white/10 px-5 py-4 text-sm text-white backdrop-blur">
+            <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-800 via-brand-900 to-ink p-4 shadow-soft sm:p-8">
+                <div class="pointer-events-none absolute inset-0 bg-grid opacity-40"></div>
+                @include('partials.route-map')
+                <div class="relative mt-4 flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-sm text-white backdrop-blur sm:px-5">
                     <span class="flex items-center gap-2 font-semibold"><span class="h-2.5 w-2.5 animate-pulse rounded-full bg-green-400"></span>{{ $site['coverage_status'] }}</span>
                     <span class="text-slate-300">{{ $site['coverage_days'] }}</span>
                 </div>
@@ -331,7 +292,7 @@
 </section>
 
 {{-- ============ PROCESO ============ --}}
-<section class="bg-slate-50 py-24">
+<section class="bg-slate-50 py-16 sm:py-24">
     <div class="container-x">
         <div class="mx-auto max-w-2xl text-center">
             <p class="eyebrow reveal justify-center">{{ $process->subtitle ?? 'Proceso' }}</p>
@@ -356,7 +317,7 @@
 
 {{-- ============ FLOTA ============ --}}
 @if($fleet->isNotEmpty())
-<section class="py-24">
+<section class="py-16 sm:py-24">
     <div class="container-x">
         <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div class="max-w-2xl">

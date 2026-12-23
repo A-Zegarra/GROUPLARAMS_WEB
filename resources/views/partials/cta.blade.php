@@ -1,7 +1,7 @@
 @php
     $cta = $cta ?? null;
 @endphp
-<section class="relative py-20">
+<section class="relative py-14 sm:py-20">
     <div class="container-x">
         <div class="reveal relative isolate overflow-hidden rounded-[2rem] bg-brand-700 px-6 py-14 shadow-soft sm:px-12 lg:flex lg:items-center lg:justify-between lg:px-16">
             <div class="absolute inset-0 -z-10 bg-grid opacity-50"></div>
