@@ -147,6 +147,31 @@ class Site
         return static::image(static::get('logo'));
     }
 
+    /**
+     * Símbolo del logo (LR) para el menú, el panel y el ícono del navegador.
+     */
+    public static function logoIcon(): string
+    {
+        return static::image(static::get('logo_icon')) ?? asset('images/logo-lr.png');
+    }
+
+    /**
+     * Nombre dividido para mostrarlo en dos líneas: "GROUP" + "LARAMS", y la descripción corta.
+     */
+    public static function brand(): array
+    {
+        $name = trim((string) static::get('site_name', 'GROUP LARAMS'));
+        $parts = preg_split('/\s+/', $name, 2);
+        $tagline = trim((string) static::get('site_tagline'));
+
+        return [
+            'top' => count($parts) > 1 ? $parts[0] : null,
+            'main' => count($parts) > 1 ? $parts[1] : $parts[0],
+            // Si la descripción corta es muy larga, en el logo se muestra la frase por defecto.
+            'tagline' => $tagline !== '' && mb_strlen($tagline) <= 32 ? $tagline : 'Operador logístico',
+        ];
+    }
+
     public static function whatsappUrl(?string $text = null): ?string
     {
         $number = preg_replace('/\D+/', '', (string) static::get('whatsapp'));

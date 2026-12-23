@@ -34,8 +34,9 @@
     <meta property="og:type" content="website">
     @if($logo)
         <meta property="og:image" content="{{ $logo }}">
-        <link rel="icon" href="{{ $logo }}">
     @endif
+    <link rel="icon" href="{{ Site::logoIcon() }}">
+    <link rel="apple-touch-icon" href="{{ Site::logoIcon() }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|sora:600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -67,16 +68,8 @@
     <header class="sticky top-0 z-50 transition-all duration-300"
             :class="scrolled ? 'bg-white/90 shadow-soft backdrop-blur-xl' : 'bg-white'">
         <div class="container-x flex items-center justify-between transition-all duration-300" :class="scrolled ? 'h-16' : 'h-20'">
-            <a href="{{ route('home') }}" class="flex items-center gap-3" aria-label="{{ $siteName }} - inicio">
-                @if($logo)
-                    <img src="{{ $logo }}" alt="{{ $siteName }}" class="w-auto object-contain transition-all duration-300" :class="scrolled ? 'h-11' : 'h-14'">
-                @else
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-700 font-display text-lg font-extrabold text-white">LR</span>
-                @endif
-                <span class="hidden leading-tight sm:block">
-                    <span class="block font-display text-lg font-extrabold text-brand-700">{{ $siteName }}</span>
-                    <span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-500">{{ $site['site_tagline'] }}</span>
-                </span>
+            <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ $siteName }} - inicio">
+                <x-brand />
             </a>
 
             <nav class="hidden items-center gap-8 lg:flex" aria-label="Principal" data-nav-part="nav">
@@ -107,7 +100,7 @@
                x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
                class="absolute right-0 top-0 flex h-full w-80 max-w-[85%] flex-col overflow-y-auto bg-white p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl">
             <div class="mb-8 flex items-center justify-between">
-                <span class="font-display text-lg font-extrabold text-brand-700">{{ $siteName }}</span>
+                <x-brand size="sm" />
                 <button type="button" class="grid h-10 w-10 place-items-center rounded-xl bg-slate-100" @click="menu = false" aria-label="Cerrar menú"><x-icon name="x" /></button>
             </div>
             <nav class="flex flex-col gap-1" data-nav-part="nav-mobile">
@@ -134,13 +127,12 @@
 
         <div class="container-x relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
             <div>
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
+                <a href="{{ route('home') }}" class="inline-flex" aria-label="{{ $siteName }}">
                     @if($logoLight)
                         <img src="{{ $logoLight }}" alt="{{ $siteName }}" class="h-14 w-auto">
-                    @elseif($logo)
-                        <span class="rounded-2xl bg-white p-2"><img src="{{ $logo }}" alt="{{ $siteName }}" class="h-12 w-auto"></span>
+                    @else
+                        <x-brand dark size="lg" />
                     @endif
-                    <span class="font-display text-xl font-extrabold text-white">{{ $siteName }}</span>
                 </a>
                 <p class="mt-5 max-w-sm text-sm leading-7">{{ $site['company_summary'] }}</p>
                 <p class="mt-4 text-sm font-semibold text-accent-400">{{ $site['slogan_secondary'] }}</p>

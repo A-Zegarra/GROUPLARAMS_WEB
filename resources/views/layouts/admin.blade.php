@@ -28,7 +28,7 @@
     <meta name="robots" content="noindex">
     <meta name="nav-layout" content="admin">
     <title>@hasSection('title')@yield('title') · @endif Panel · {{ $site['site_name'] }}</title>
-    @if($logo)<link rel="icon" href="{{ $logo }}">@endif
+    <link rel="icon" href="{{ \App\Support\Site::logoIcon() }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|sora:600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -40,16 +40,8 @@
     <div x-cloak x-show="sidebar" x-transition.opacity class="fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm lg:hidden" @click="sidebar = false"></div>
     <aside class="fixed inset-y-0 left-0 z-50 flex w-[272px] -translate-x-full flex-col bg-ink text-slate-300 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="sidebar && '!translate-x-0'">
-        <div class="flex h-20 items-center gap-3 border-b border-white/5 px-6">
-            @if($logo)
-                <span class="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-white p-1"><img src="{{ $logo }}" alt="" class="h-full w-full object-contain"></span>
-            @else
-                <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-700 font-display font-extrabold text-white">LR</span>
-            @endif
-            <div class="leading-tight">
-                <p class="font-display text-sm font-bold text-white">{{ $site['site_name'] }}</p>
-                <p class="text-xs text-slate-500">Panel de administración</p>
-            </div>
+        <div class="flex h-20 items-center border-b border-white/5 px-6">
+            <a href="{{ route('dashboard') }}"><x-brand dark size="sm" /></a>
         </div>
 
         <nav class="flex-1 space-y-6 overflow-y-auto px-4 py-6" data-nav-part="sidebar">
