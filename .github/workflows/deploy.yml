@@ -44,27 +44,60 @@ jobs:
       - name: Preparar conexión SSH
         env:
           SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          if [ -z "$SSH_KEY" ] || [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ]; then
-            echo "::error::Faltan los secretos SSH_HOST, SSH_USER o SSH_KEY en GitHub."
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || { [ -z "$SSH_KEY" ] && [ -z "$SSH_PASSWORD" ]; }; then
+            echo "::error::Faltan secretos: SSH_HOST, SSH_USER y SSH_KEY (o SSH_PASSWORD)."
             exit 1
           fi
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           {
             echo "Host produccion"
             echo "  HostName $SSH_HOST"
             echo "  Port $SSH_PORT"
             echo "  User $SSH_USER"
-            echo "  IdentityFile ~/.ssh/deploy_key"
-            echo "  IdentitiesOnly yes"
             echo "  ServerAliveInterval 30"
           } > ~/.ssh/config
+
+          if [ -n "$SSH_KEY" ]; then
+            # Acepta la llave aunque se haya pegado con saltos de línea de Windows.
+            printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            printf '  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+            if ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null 2>&1; then
+              echo "Huella de la llave guardada en GitHub:"
+              ssh-keygen -lf ~/.ssh/deploy_key
+            else
+              echo "::warning::El secreto SSH_KEY no es una llave privada válida (debe ser el archivo SIN .pub, completo)."
+            fi
+          fi
+
+          if ssh -o BatchMode=yes -o ConnectTimeout=20 produccion true 2>/dev/null; then
+            echo "✔ Conexión por llave correcta."
+          elif [ -n "$SSH_PASSWORD" ]; then
+            echo "La llave no fue aceptada; se usará la contraseña (SSH_PASSWORD)."
+            sudo apt-get install -y -qq sshpass > /dev/null
+            printf '%s' "$SSH_PASSWORD" > ~/.ssh/pass && chmod 600 ~/.ssh/pass
+            mkdir -p ~/bin
+            printf '#!/bin/sh\nexec sshpass -f %s/.ssh/pass /usr/bin/ssh -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no "$@"\n' "$HOME" > ~/bin/ssh
+            chmod +x ~/bin/ssh
+            echo "$HOME/bin" >> "$GITHUB_PATH"
+            if ! ~/bin/ssh produccion true; then
+              echo "::error::Tampoco se pudo entrar con SSH_PASSWORD. Revisa usuario y contraseña."
+              exit 1
+            fi
+            echo "✔ Conexión por contraseña correcta."
+          else
+            echo "::group::Detalle de la conexión (para diagnóstico)"
+            ssh -v -o BatchMode=yes -o ConnectTimeout=20 produccion true 2>&1 | grep -iE "offering|authentications that can continue|denied|accepted|server accepts" || true
+            echo "::endgroup::"
+            echo "::error::El servidor no aceptó la llave. Revisa que la llave pública esté autorizada en el servidor, o agrega el secreto SSH_PASSWORD."
+            exit 1
+          fi
 
       - name: Revisar el servidor
         run: ssh produccion "APP_DIR=$APP_DIR PUBLIC_DIR=$PUBLIC_DIR bash -s check" < deploy/remote.sh
@@ -141,6 +174,6 @@ jobs:
           # 401 = modo protegido activo (también es correcto).
           case "$code" in 200|401) echo "✔ La web está en línea." ;; *) echo "::warning::La web respondió $code. Revisa el sitio." ;; esac
 
-      - name: Limpiar llave
+      - name: Limpiar credenciales
         if: always()
-        run: rm -f ~/.ssh/deploy_key
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/pass
