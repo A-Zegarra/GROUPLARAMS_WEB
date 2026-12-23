@@ -60,8 +60,11 @@ check)
     if [ -n "$PHP_BIN" ] && [ -f "$APP_DIR/artisan" ]; then
         echo "Disco 'public' guarda en: $(cd "$APP_DIR" && "$PHP_BIN" artisan tinker --execute="echo config('filesystems.disks.public.root');" 2>/dev/null | tail -n1)"
     fi
-    echo "Solo en storage/app/public:  $(comm -23 <(cd "$APP_DIR/storage/app/public" 2>/dev/null && find . -type f | sort) <(cd "$PUBLIC_DIR/storage" 2>/dev/null && find . -type f | sort) | wc -l) archivos"
-    echo "Solo en public_html/storage: $(comm -13 <(cd "$APP_DIR/storage/app/public" 2>/dev/null && find . -type f | sort) <(cd "$PUBLIC_DIR/storage" 2>/dev/null && find . -type f | sort) | wc -l) archivos"
+    (cd "$APP_DIR/storage/app/public" 2>/dev/null && find . -type f | sort) > /tmp/.fotos_app
+    (cd "$PUBLIC_DIR/storage" 2>/dev/null && find . -type f | sort) > /tmp/.fotos_pub
+    echo "Solo en storage/app/public:  $(comm -23 /tmp/.fotos_app /tmp/.fotos_pub | wc -l) archivos"
+    echo "Solo en public_html/storage: $(comm -13 /tmp/.fotos_app /tmp/.fotos_pub | wc -l) archivos"
+    rm -f /tmp/.fotos_app /tmp/.fotos_pub
     echo "index.php público apunta a: $(grep -o "__DIR__\.'[^']*vendor/autoload.php'" "$PUBLIC_DIR/index.php" 2>/dev/null || echo '?')"
     if [ -n "$PHP_BIN" ] && [ -f "$APP_DIR/artisan" ]; then
         say "Migraciones pendientes"

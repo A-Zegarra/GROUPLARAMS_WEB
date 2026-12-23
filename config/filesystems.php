@@ -40,7 +40,13 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // En el hosting de GoDaddy las fotos se guardan directo en public_html/storage.
+            // Se puede forzar otra carpeta con PUBLIC_DISK_ROOT en el .env.
+            'root' => env('PUBLIC_DISK_ROOT') ?: (
+                is_dir(dirname(base_path()).'/public_html/storage') && ! is_link(dirname(base_path()).'/public_html/storage')
+                    ? dirname(base_path()).'/public_html/storage'
+                    : storage_path('app/public')
+            ),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
