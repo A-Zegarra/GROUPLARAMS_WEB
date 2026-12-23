@@ -41,7 +41,7 @@
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|sora:600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-white pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0" x-data="{ scrolled: false, menu: false }" @scroll.window.passive="scrolled = window.scrollY > 40" @nav-load.document="menu = false">
+<body class="bg-white" x-data="{ scrolled: false, menu: false }" @scroll.window.passive="scrolled = window.scrollY > 40" @nav-load.document="menu = false">
 
     {{-- Barra superior --}}
     <div class="hidden bg-ink text-xs text-slate-300 lg:block">
@@ -185,40 +185,50 @@
         </div>
     </footer>
 
-    {{-- Botones flotantes --}}
-    <div class="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-3 lg:bottom-5 lg:right-5">
+    {{-- Burbujas flotantes: WhatsApp y Cotizar (se pueden cerrar; se recuerda mientras dure la visita) --}}
+    <div class="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-3 lg:bottom-6 lg:right-6"
+         x-data="{
+            wa: true, quote: true,
+            init() { try { const s = JSON.parse(sessionStorage.getItem('burbujas') || '{}'); this.wa = s.wa !== false; this.quote = s.quote !== false; } catch (e) {} },
+            close(key) { this[key] = false; try { sessionStorage.setItem('burbujas', JSON.stringify({ wa: this.wa, quote: this.quote })); } catch (e) {} },
+            reopen() { this.wa = true; this.quote = true; try { sessionStorage.removeItem('burbujas'); } catch (e) {} }
+         }">
         <button type="button" x-cloak x-show="scrolled" x-transition
                 @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-                class="grid h-11 w-11 place-items-center rounded-full bg-white text-brand-700 shadow-soft ring-1 ring-slate-200 transition hover:-translate-y-0.5"
+                class="pointer-events-auto grid h-11 w-11 place-items-center rounded-full bg-white text-brand-700 shadow-soft ring-1 ring-slate-200 transition hover:-translate-y-0.5"
                 aria-label="Volver arriba">
             <x-icon name="arrow-up" class="h-5 w-5" />
         </button>
-        @if($whatsapp)
-            <a href="{{ $whatsapp }}" target="_blank" rel="noopener"
-               class="group hidden items-center gap-3 rounded-full bg-[#25D366] lg:flex py-3 pl-3 pr-3 text-white shadow-lg shadow-green-500/30 transition hover:-translate-y-0.5 hover:pr-5"
-               aria-label="Escríbenos por WhatsApp">
-                <span class="relative grid h-9 w-9 place-items-center">
-                    <span class="absolute inset-0 animate-ping rounded-full bg-white/30"></span>
-                    <svg viewBox="0 0 32 32" class="relative h-7 w-7 fill-current" aria-hidden="true"><path d="M16.04 3C9 3 3.3 8.7 3.3 15.73c0 2.25.6 4.45 1.72 6.38L3.2 29l7.08-1.78a12.7 12.7 0 0 0 5.76 1.4h.01c7.03 0 12.74-5.7 12.74-12.73C28.79 8.7 23.08 3 16.04 3Zm0 23.3h-.01c-1.9 0-3.77-.5-5.4-1.47l-.39-.23-4.2 1.06 1.12-4.1-.25-.42a10.53 10.53 0 0 1-1.62-5.6c0-5.85 4.76-10.6 10.62-10.6 2.84 0 5.5 1.1 7.5 3.11a10.53 10.53 0 0 1 3.1 7.5c0 5.85-4.76 10.6-10.6 10.6Zm5.82-7.94c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1 1.24-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59a9.62 9.62 0 0 1-1.78-2.2c-.18-.32-.02-.5.14-.65.14-.15.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.53-.72-.54h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65 0 1.57 1.14 3.08 1.3 3.3.16.2 2.24 3.43 5.43 4.81.76.33 1.35.52 1.81.67.76.24 1.46.2 2 .12.62-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z"/></svg>
-                </span>
-                <span class="max-w-0 overflow-hidden whitespace-nowrap text-sm font-bold transition-all duration-300 group-hover:max-w-[10rem]">¿Hablamos?</span>
-            </a>
-        @endif
-    </div>
 
-    {{-- Barra de acciones en celular y tablet --}}
-    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_-12px_rgba(7,29,68,.25)] backdrop-blur-xl lg:hidden" aria-label="Acciones rápidas">
-        <div class="mx-auto grid max-w-xl grid-cols-4">
-            <a href="{{ route('home') }}" class="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold {{ request()->routeIs('home') ? 'text-brand-700' : 'text-slate-500' }}"><x-icon name="home" class="h-5 w-5" />Inicio</a>
-            @if($site['phone'])
-                <a href="{{ Site::phoneUrl() }}" class="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-slate-500"><x-icon name="phone" class="h-5 w-5" />Llamar</a>
-            @endif
-            @if($whatsapp)
-                <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-[#1da851]"><svg viewBox="0 0 32 32" class="h-5 w-5 fill-current" aria-hidden="true"><path d="M16.04 3C9 3 3.3 8.7 3.3 15.73c0 2.25.6 4.45 1.72 6.38L3.2 29l7.08-1.78a12.7 12.7 0 0 0 5.76 1.4h.01c7.03 0 12.74-5.7 12.74-12.73C28.79 8.7 23.08 3 16.04 3Zm5.82 15.36c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1 1.24-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59a9.62 9.62 0 0 1-1.78-2.2c-.18-.32-.02-.5.14-.65.14-.15.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.53-.72-.54h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65 0 1.57 1.14 3.08 1.3 3.3.16.2 2.24 3.43 5.43 4.81.76.33 1.35.52 1.81.67.76.24 1.46.2 2 .12.62-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z"/></svg>WhatsApp</a>
-            @endif
-            <a href="{{ route('quote') }}" class="m-1.5 flex flex-col items-center justify-center gap-0.5 rounded-xl bg-accent-500 py-1.5 text-[11px] font-bold text-white shadow-glow"><x-icon name="calculator" class="h-5 w-5" />Cotizar</a>
-        </div>
-    </nav>
+        @unless(request()->routeIs('quote'))
+            <div x-show="quote" x-transition.scale.origin.bottom.right class="group pointer-events-auto relative">
+                <a href="{{ route('quote') }}" class="flex h-14 items-center gap-2 rounded-full bg-accent-500 pl-4 pr-4 font-bold text-white shadow-glow transition hover:-translate-y-0.5 hover:bg-accent-600 sm:pr-5" aria-label="Cotizar ahora">
+                    <x-icon name="calculator" class="h-6 w-6" />
+                    <span class="hidden text-sm sm:inline">Cotizar</span>
+                </a>
+                <button type="button" @click="close('quote')" class="absolute -left-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-ink text-white shadow ring-2 ring-white transition hover:bg-red-600" aria-label="Cerrar botón de cotizar">
+                    <x-icon name="x" class="h-3.5 w-3.5" />
+                </button>
+            </div>
+        @endunless
+
+        @if($whatsapp)
+            <div x-show="wa" x-transition.scale.origin.bottom.right class="group pointer-events-auto relative">
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="relative grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-green-500/30 transition hover:-translate-y-0.5" aria-label="Escríbenos por WhatsApp">
+                    <span class="absolute inset-0 animate-ping rounded-full bg-[#25D366]/40 [animation-duration:2.5s]"></span>
+                    <span class="relative"><svg viewBox="0 0 32 32" class="h-7 w-7 fill-current" aria-hidden="true"><path d="M16.04 3C9 3 3.3 8.7 3.3 15.73c0 2.25.6 4.45 1.72 6.38L3.2 29l7.08-1.78a12.7 12.7 0 0 0 5.76 1.4h.01c7.03 0 12.74-5.7 12.74-12.73C28.79 8.7 23.08 3 16.04 3Zm0 23.3h-.01c-1.9 0-3.77-.5-5.4-1.47l-.39-.23-4.2 1.06 1.12-4.1-.25-.42a10.53 10.53 0 0 1-1.62-5.6c0-5.85 4.76-10.6 10.62-10.6 2.84 0 5.5 1.1 7.5 3.11a10.53 10.53 0 0 1 3.1 7.5c0 5.85-4.76 10.6-10.6 10.6Zm5.82-7.94c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1 1.24-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59a9.62 9.62 0 0 1-1.78-2.2c-.18-.32-.02-.5.14-.65.14-.15.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.53-.72-.54h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65 0 1.57 1.14 3.08 1.3 3.3.16.2 2.24 3.43 5.43 4.81.76.33 1.35.52 1.81.67.76.24 1.46.2 2 .12.62-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z"/></svg></span>
+                </a>
+                <button type="button" @click="close('wa')" class="absolute -left-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-ink text-white shadow ring-2 ring-white transition hover:bg-red-600" aria-label="Cerrar botón de WhatsApp">
+                    <x-icon name="x" class="h-3.5 w-3.5" />
+                </button>
+            </div>
+        @endif
+
+        {{-- Si se cerraron, queda una pestaña mínima para volver a mostrarlas --}}
+        <button type="button" x-cloak x-show="!wa || !quote" @click="reopen()" class="pointer-events-auto grid h-8 w-8 place-items-center rounded-full bg-white/90 text-slate-500 shadow ring-1 ring-slate-200 backdrop-blur transition hover:text-brand-700" aria-label="Mostrar botones de contacto" title="Mostrar WhatsApp y Cotizar">
+            <x-icon name="chat" class="h-4 w-4" />
+        </button>
+    </div>
 
     @stack('scripts')
 </body>
