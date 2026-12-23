@@ -33,7 +33,7 @@ say() { printf '\n\033[1;34m▶ %s\033[0m\n' "$*"; }
 artisan() { (cd "$APP_DIR" && "$PHP_BIN" artisan "$@"); }
 
 env_value() {
-    grep -E "^$1=" "$APP_DIR/.env" 2>/dev/null | tail -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
+    grep -E "^$1=" "$APP_DIR/.env" 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
 }
 
 case "$STEP" in
@@ -56,6 +56,12 @@ check)
         echo "Enlace de fotos:    ✘ no existe (se creará en el despliegue)"
     fi
     echo "Fotos del cliente:  $(find "$APP_DIR/storage/app/public" -type f 2>/dev/null | wc -l) archivos en storage/app/public"
+    echo "Fotos en public:    $(find "$PUBLIC_DIR/storage" -type f 2>/dev/null | wc -l) archivos en $(basename "$PUBLIC_DIR")/storage"
+    if [ -n "$PHP_BIN" ] && [ -f "$APP_DIR/artisan" ]; then
+        echo "Disco 'public' guarda en: $(cd "$APP_DIR" && "$PHP_BIN" artisan tinker --execute="echo config('filesystems.disks.public.root');" 2>/dev/null | tail -n1)"
+    fi
+    echo "Solo en storage/app/public:  $(comm -23 <(cd "$APP_DIR/storage/app/public" 2>/dev/null && find . -type f | sort) <(cd "$PUBLIC_DIR/storage" 2>/dev/null && find . -type f | sort) | wc -l) archivos"
+    echo "Solo en public_html/storage: $(comm -13 <(cd "$APP_DIR/storage/app/public" 2>/dev/null && find . -type f | sort) <(cd "$PUBLIC_DIR/storage" 2>/dev/null && find . -type f | sort) | wc -l) archivos"
     echo "index.php público apunta a: $(grep -o "__DIR__\.'[^']*vendor/autoload.php'" "$PUBLIC_DIR/index.php" 2>/dev/null || echo '?')"
     if [ -n "$PHP_BIN" ] && [ -f "$APP_DIR/artisan" ]; then
         say "Migraciones pendientes"

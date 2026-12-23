@@ -102,6 +102,19 @@ jobs:
       - name: Revisar el servidor
         run: ssh produccion "APP_DIR=$APP_DIR PUBLIC_DIR=$PUBLIC_DIR bash -s check" < deploy/remote.sh
 
+      - name: Comparar el código del servidor con el de GitHub
+        if: github.event_name == 'workflow_dispatch' && inputs.modo == 'verificar'
+        run: |
+          # Solo muestra diferencias (no copia nada). ">" = se actualizaría, "*deleting" = se borraría.
+          for dir in app bootstrap config database lang resources routes; do
+            echo "::group::$dir"
+            rsync -rcn --delete --itemize-changes --exclude='bootstrap/cache/*.php' --exclude='*.sqlite' \
+              "$dir/" "produccion:$APP_DIR/$dir/" | grep -v '^\.' || echo "(sin diferencias)"
+            echo "::endgroup::"
+          done
+          echo "Archivos de configuración del servidor que serían reemplazados:"
+          rsync -rcn --itemize-changes config/ "produccion:$APP_DIR/config/" | grep -v '^\.' || echo "(ninguno)"
+
       - name: Instalar PHP 8.3
         if: github.event_name == 'push' || inputs.modo == 'desplegar'
         uses: shivammathur/setup-php@v2
